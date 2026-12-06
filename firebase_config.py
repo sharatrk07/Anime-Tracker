@@ -1,6 +1,7 @@
 import firebase_admin
 from firebase_admin import credentials, firestore
 
+
 # Path to your service account key JSON
 cred = credentials.Certificate({
     "type": "service_account",
