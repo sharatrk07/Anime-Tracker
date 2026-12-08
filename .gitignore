@@ -1,11 +1,19 @@
-# Python cache files
+# Python
 __pycache__/
 *.py[cod]
-
-# Virtual environment
 venv/
+.venv/
 
-# Secret keys and configuration files
+# Secrets (never commit credentials)
 serviceAccountKey.json
-secrets.toml
+*-firebase-adminsdk-*.json
 .streamlit/secrets.toml
+.env
+
+# Local demo data
+.local_data/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
