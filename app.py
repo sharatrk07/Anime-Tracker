@@ -1,5 +1,6 @@
 import streamlit as st
 from firebase_config import db
+import auth
 from PIL import Image
 import base64
 import time
@@ -958,13 +959,17 @@ def auth_page():
         login_password = st.text_input("Password", type="password", key="login_password", placeholder="Enter your password")
         
         if st.button("Login", key="submit_login", use_container_width=True):
+            login_username = login_username.strip()
             if login_username and login_password:
                 with st.spinner("Logging in..."):
-                    time.sleep(0.5)
+                    ok, message = auth.login(db, login_username, login_password)
+                if ok:
                     st.session_state.logged_in = True
                     st.session_state.username = login_username
                     load_anime_collection()
                     st.rerun()
+                else:
+                    st.error(message)
             else:
                 st.error("Please enter both username and password")
 
@@ -975,20 +980,21 @@ def auth_page():
         signup_confirm = st.text_input("Confirm Password", type="password", key="signup_confirm", placeholder="Confirm your password")
         
         if st.button("Create Account", key="submit_signup", use_container_width=True):
-            if not signup_username:
-                st.error("Please enter a username")
-            elif not signup_password:
-                st.error("Please enter a password")
-            elif signup_password != signup_confirm:
-                st.error("Passwords do not match")
+            signup_username = signup_username.strip()
+            error = auth.validate_new_account(signup_username, signup_password, signup_confirm)
+            if error:
+                st.error(error)
             else:
                 with st.spinner("Creating your account..."):
-                    time.sleep(0.5)
+                    ok, message = auth.signup(db, signup_username, signup_password)
+                if ok:
                     st.session_state.logged_in = True
                     st.session_state.username = signup_username
-                    save_anime_collection()
+                    load_anime_collection()  # keeps any list saved before passwords existed
                     st.success("Account created successfully!")
                     st.rerun()
+                else:
+                    st.error(message)
     
     st.markdown('</div>', unsafe_allow_html=True)
 
